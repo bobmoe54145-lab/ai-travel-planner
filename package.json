@@ -1,0 +1,13 @@
+{
+  "name": "ai-travel-planner",
+  "private": true,
+  "type": "module",
+  "description": "Dify と API 連携した旅行プランのチャットボット",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

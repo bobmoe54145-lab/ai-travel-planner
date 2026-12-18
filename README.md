@@ -1,0 +1,40 @@
+# AI旅行プランナー ✈️
+
+希望の条件（出発地・人数・予算・日程など）を伝えると、旅行のしおりを作ってくれるチャットボットの Web アプリです。
+AI の部分は [Dify](https://dify.ai) で作り、この Web アプリから API でつないでいます。
+
+## できること
+
+- 予算に合わせた旅行先の提案／時間ごとのスケジュール／子連れ旅行のプラン／ご当地グルメ／持ち物リスト
+- 返事は少しずつ表示され、表やチェックリストも見やすく表示する
+- 会話は続けられる（ページを開き直しても続きから）。「新しい会話」でリセット
+
+## しくみ
+
+```
+ブラウザ（public/） → Vercel の関数（api/） → Dify API（/v1/chat-messages）
+```
+
+- Dify の API キーはサーバー側（環境変数 `DIFY_API_KEY`）だけで持ち、ブラウザには出さない
+- `api/chat.js`：Dify にストリーミング（`response_mode: "streaming"`）で送り、返事をそのまま画面に流す
+- `api/parameters.js`：Dify の「会話の開始」に入れたあいさつと質問の例を返す
+- 会話の ID（`conversation_id`）と履歴はブラウザの localStorage に保存
+- Dify に入れるプロンプトは `docs/dify-prompt.md`
+
+## 手元で動かす
+
+```sh
+cp .env.example .env   # .env の DIFY_API_KEY に Dify の API キーを入れる
+npm run dev            # http://localhost:3000
+npm test               # api/ のテスト
+```
+
+`.env` に API キーがないときは、試しの返事（モック）で動きます。
+
+## 公開（Vercel）
+
+```sh
+npx vercel@latest --prod
+```
+
+Vercel の Settings → Environment Variables に `DIFY_API_KEY` を入れてから公開する。

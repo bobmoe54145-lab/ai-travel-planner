@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AI旅行プランナー</title>
+  <meta name="description" content="希望条件に合わせて旅行のしおりを作成するチャットボット">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✈️</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><span aria-hidden="true">✈️</span> AI旅行プランナー</h1>
+    <button type="button" id="new-chat" class="ghost-btn">新しい会話</button>
+  </header>
+
+  <main id="chat" class="chat" aria-live="polite">
+    <section id="welcome" class="welcome">
+      <p class="welcome-lead">希望の条件を伝えるだけで、旅行のしおりを作ります。</p>
+      <ul class="feature-list">
+        <li>予算に合わせた行き先</li>
+        <li>時間ごとのスケジュール</li>
+        <li>子連れ旅行のプラン</li>
+        <li>ご当地グルメ</li>
+        <li>持ち物リスト</li>
+      </ul>
+      <p id="opening" class="opening" hidden></p>
+      <div id="suggestions" class="suggestions"></div>
+    </section>
+    <div id="messages" class="messages"></div>
+  </main>
+
+  <footer class="footer">
+  <form id="composer" class="composer">
+    <label for="input" class="visually-hidden">メッセージ</label>
+    <textarea id="input" rows="1" maxlength="2000"
+      placeholder="旅行の希望を入力してください" autocomplete="off"></textarea>
+    <button type="submit" id="send" class="send-btn" aria-label="送信">送信</button>
+  </form>
+  <p class="hint">Enter で送信 ／ Shift + Enter で改行 ・ 料金や営業時間は目安です</p>
+  </footer>
+</body>
+</html>

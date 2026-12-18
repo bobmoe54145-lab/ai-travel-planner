@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 作業ルール
+
+共通ルールは `~/dev-knowledge/standards/` にある。ここにはこのプロジェクト固有のことだけ書く。
+
+## Project Status
+
+スクールの課題：Dify で作ったチャットボット（AI旅行プランナー）と API 連携したチャットボット Web アプリ。
+
+作る順番：
+1. 画面・中継の関数・モックでの確認（完了 2026-12-18）
+2. Dify でアプリを作り、本物の API キーで確認（作業中：ユーザーが Dify を設定）
+3. Vercel で公開
+
+公開先：未定（Vercel の予定）
+GitHub：未定
+
+## Commands
+
+- `npm run dev` — http://localhost:3000。`.env` に `DIFY_API_KEY` がなければモック（`test/mock-dify.js`）で動く
+- `npm test` — `node --test test/*.test.js`（fetch を差し替えて api/ を試す）
+
+## 動作確認のルール
+
+- Dify の無料プラン（Sandbox）はクレジットが少ない（2026-12 時点で残り 130）。確認はまずモックで行い、本物の Dify への送信は最小限にする。
+- 確認で使ったブラウザの localStorage（キー `ai-travel-planner:v1`）は終わったら消す。
+
+## Architecture
+
+- ビルドなし。`public/`（HTML/CSS/JS、ES モジュール）を Vercel がそのまま配り、`api/*.js` が Vercel の関数（Web 標準の `export async function POST(request)`）。`api/_dify.js` は `_` 始まりなので関数にならない共通部分。
+- Markdown 表示は jsDelivr の `marked@18.4.2` と `dompurify@3.5.1`（版を固定）。返事は DOMPurify を通してから innerHTML に入れる。
+- Dify のストリームは SSE。`message` / `agent_message` の `answer` をつなげ、`message_replace` で置き換え、`error` でエラー。`conversation_id` は各イベントに入っている。
+- Dify で会話が消えていると 404 → `conversation_not_found` を返し、画面側は conversation_id を空にして1回だけ送り直す。
+- `dev-server.js` は手元専用（`.vercelignore` で除外）。api/ にルートを足したら `dev-server.js` の `routes` にも足す。
+
+## ハマりどころ
+
+- textarea の自動の高さは、空のとき placeholder の折り返しも高さに入る（Chrome）。placeholder はスマホ幅（入力欄 約278px）で1行に収まる長さにする。
