@@ -1,5 +1,7 @@
 # AI旅行プランナー ✈️
 
+公開 URL：https://ai-travel-planner-iota-beige.vercel.app
+
 希望の条件（出発地・人数・予算・日程など）を伝えると、旅行のしおりを作ってくれるチャットボットの Web アプリです。
 AI の部分は [Dify](https://dify.ai) で作り、この Web アプリから API でつないでいます。
 

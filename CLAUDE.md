@@ -13,10 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 作る順番：
 1. 画面・中継の関数・モックでの確認（完了 2026-12-18）
 2. Dify でアプリを作り、本物の API キーで確認（完了 2026-12-18：チャットボット型。返事・会話の継続・しおりの表とチェックリストを確認）
-3. Vercel で公開（次）
+3. Vercel で公開（完了 2026-12-18）
 
-公開先：未定（Vercel の予定）
-GitHub：未定
+公開先：https://ai-travel-planner-iota-beige.vercel.app（Vercel プロジェクト ai-travel-planner。環境変数 DIFY_API_KEY は sensitive、DIFY_API_BASE）
+GitHub：https://github.com/bobmoe54145-lab/ai-travel-planner（公開）
 
 ## Commands
 
