@@ -91,3 +91,22 @@ test("parameters はあいさつと質問の例だけを返す", async () => {
   assert.equal(calls[0].url, "https://api.dify.ai/v1/parameters");
   assert.deepEqual(await res.json(), { opening_statement: "こんにちは", suggested_questions: ["例1", "例2"] });
 });
+
+test("stop は Dify の停止 API に user を付けて送る", async () => {
+  const { POST: STOP } = await import("../api/stop.js");
+  mockFetch(() => Response.json({ result: "success" }));
+  const req = (body) => new Request("http://localhost/api/stop", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const res = await STOP(req({ task_id: "c3800678-a077-43df-a102-53f23ed20b88", user: USER }));
+  assert.equal(res.status, 200);
+  assert.equal(calls[0].url, "https://api.dify.ai/v1/chat-messages/c3800678-a077-43df-a102-53f23ed20b88/stop");
+  assert.equal(calls[0].init.method, "POST");
+  assert.deepEqual(JSON.parse(calls[0].init.body), { user: USER });
+
+  // URL に入る task_id は決まった文字だけ
+  calls = [];
+  assert.equal((await STOP(req({ task_id: "../parameters", user: USER }))).status, 400);
+  assert.equal((await STOP(req({ task_id: "abc", user: "x" }))).status, 400);
+  assert.equal(calls.length, 0);
+});

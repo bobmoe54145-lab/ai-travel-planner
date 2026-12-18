@@ -27,6 +27,7 @@ if (!process.env.DIFY_API_KEY) {
 const routes = {
   "POST /api/chat": async () => (await import("./api/chat.js")).POST,
   "GET /api/parameters": async () => (await import("./api/parameters.js")).GET,
+  "POST /api/stop": async () => (await import("./api/stop.js")).POST,
 };
 
 createServer(async (req, res) => {

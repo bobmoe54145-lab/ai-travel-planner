@@ -20,6 +20,7 @@ GitHub：https://github.com/bobmoe54145-lab/ai-travel-planner（公開）
 
 ## Commands
 
+- `DIFY_API_KEY= PORT=3001 node dev-server.js` — `.env` があってもモックで動かす（クレジットを使わない確認用）
 - `npm run dev` — http://localhost:3000。`.env` に `DIFY_API_KEY` がなければモック（`test/mock-dify.js`）で動く
 - `npm test` — `node --test test/*.test.js`（fetch を差し替えて api/ を試す）
 
@@ -34,6 +35,8 @@ GitHub：https://github.com/bobmoe54145-lab/ai-travel-planner（公開）
 - ビルドなし。`public/`（HTML/CSS/JS、ES モジュール）を Vercel がそのまま配り、`api/*.js` が Vercel の関数（Web 標準の `export async function POST(request)`）。`api/_dify.js` は `_` 始まりなので関数にならない共通部分。
 - Markdown 表示は jsDelivr の `marked@18.4.2` と `dompurify@3.5.1`（版を固定）。返事は DOMPurify を通してから innerHTML に入れる。
 - Dify のストリームは SSE。`message` / `agent_message` の `answer` をつなげ、`message_replace` で置き換え、`error` でエラー。`conversation_id` は各イベントに入っている。
+- 停止：ストリームの `task_id` を覚えておき、停止ボタンで `fetch` を abort ＋ `/api/stop`。止めた文は吹き出しを消して入力欄に戻す（Dify の会話記録には残る）。`abortReason` で「停止」と「新しい会話」を区別している。
+- 入力欄：Enter は改行、⌘/Ctrl + Enter で送信（あいさつで項目を改行して書いてもらうため）。
 - Dify で会話が消えていると 404 → `conversation_not_found` を返し、画面側は conversation_id を空にして1回だけ送り直す。
 - `dev-server.js` は手元専用（`.vercelignore` で除外）。api/ にルートを足したら `dev-server.js` の `routes` にも足す。
 

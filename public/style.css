@@ -161,6 +161,9 @@ body {
 }
 .send-btn:hover { background: var(--accent-dark); }
 .send-btn:disabled { background: #9db7c6; cursor: not-allowed; }
+/* 返事を作っている間の停止ボタン */
+.send-btn.stop { background: #fff; color: #b42318; border: 1px solid #f0b8b0; }
+.send-btn.stop:hover { background: #fff4f2; }
 
 .hint {
   margin: 0 auto; width: 100%; max-width: var(--column);

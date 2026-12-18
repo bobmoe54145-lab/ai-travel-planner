@@ -56,6 +56,10 @@ export function installMockDify() {
         ],
       });
     }
+    if (url.includes("/chat-messages/") && url.endsWith("/stop")) {
+      console.log("（モック）停止を受け付けました", url);
+      return Response.json({ result: "success" });
+    }
     if (url.endsWith("/chat-messages")) {
       const conversationId = JSON.parse(init.body).conversation_id || "mock-conversation";
       const chunks = SAMPLE.match(/[\s\S]{1,6}/g);
@@ -63,12 +67,12 @@ export function installMockDify() {
         async pull(controller) {
           const piece = chunks.shift();
           if (piece === undefined) {
-            controller.enqueue(sse({ event: "message_end", conversation_id: conversationId }));
+            controller.enqueue(sse({ event: "message_end", conversation_id: conversationId, task_id: "mock-task-0001" }));
             controller.close();
             return;
           }
-          await new Promise((r) => setTimeout(r, 15));
-          controller.enqueue(sse({ event: "message", answer: piece, conversation_id: conversationId }));
+          await new Promise((r) => setTimeout(r, 40));
+          controller.enqueue(sse({ event: "message", answer: piece, conversation_id: conversationId, task_id: "mock-task-0001" }));
         },
       });
       return new Response(body, { headers: { "Content-Type": "text/event-stream" } });

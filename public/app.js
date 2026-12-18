@@ -14,7 +14,12 @@ const els = {
   input: document.getElementById("input"),
   send: document.getElementById("send"),
   newChat: document.getElementById("new-chat"),
+  sendHint: document.getElementById("send-hint"),
 };
+
+// 入力欄の下の案内：スマホは送信ボタン、Mac は ⌘、それ以外は Ctrl
+if (matchMedia("(hover: none)").matches) els.sendHint.textContent = "送信ボタンで送信";
+else if (!/Mac|iPhone|iPad/.test(navigator.platform)) els.sendHint.textContent = "Ctrl + Enter で送信";
 
 // ---------- 保存（ブラウザの localStorage） ----------
 // { userId, conversationId, messages: [{ role: "user" | "bot", content }] }
@@ -136,10 +141,29 @@ async function loadParameters() {
 
 let busy = false;
 let controller = null;
+let taskId = ""; // Dify が返事ごとに付ける ID。停止するときに使う
+let abortReason = ""; // "stop"（停止ボタン）か "reset"（新しい会話）
 
+// 返事を作っている間は、送信ボタンを停止ボタンに変える
 function setBusy(value) {
   busy = value;
-  els.send.disabled = value;
+  els.send.textContent = value ? "停止" : "送信";
+  els.send.setAttribute("aria-label", value ? "返事を止める" : "送信");
+  els.send.classList.toggle("stop", value);
+}
+
+// 停止ボタン：画面の受け取りを止め、Dify にも返事作りをやめてもらう
+function stopAnswer() {
+  if (!busy || !controller) return;
+  abortReason = "stop";
+  if (taskId) {
+    fetch("/api/stop", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ task_id: taskId, user: state.userId }),
+    }).catch(() => {});
+  }
+  controller.abort();
 }
 
 // Dify の返事（Server-Sent Events）を1件ずつ取り出す
@@ -178,6 +202,7 @@ class ChatError extends Error {
 
 async function requestAnswer(query, onText) {
   controller = new AbortController();
+  taskId = "";
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -192,6 +217,7 @@ async function requestAnswer(query, onText) {
   let answer = "";
   for await (const ev of readEvents(res)) {
     if (ev.conversation_id) state.conversationId = ev.conversation_id;
+    if (ev.task_id) taskId = ev.task_id;
     switch (ev.event) {
       case "message":
       case "agent_message":
@@ -215,6 +241,7 @@ async function requestAnswer(query, onText) {
 async function send(text) {
   const query = text.trim();
   if (!query || busy) return;
+  abortReason = "";
   setBusy(true);
   // 前のエラーの表示は、送り直したら消す
   for (const el of els.messages.querySelectorAll(".msg.error")) el.remove();
@@ -263,17 +290,21 @@ async function send(text) {
     cancelAnimationFrame(frame);
     frame = 0;
     bubble.parentElement.remove();
-    if (err.name === "AbortError") return; // 「新しい会話」で止めたとき
-    console.error(err);
-    // 送れなかった文は吹き出しを消して入力欄に戻し、すぐ送り直せるようにする
+    const aborted = err.name === "AbortError";
+    if (aborted && abortReason === "reset") return; // 「新しい会話」で止めたとき
+    if (!aborted) console.error(err);
+    // 止めた・送れなかった文は吹き出しを消して入力欄に戻し、書き足して送り直せるようにする
     userBubble.parentElement.remove();
-    addBubble("error", errorMessage(err));
+    if (!aborted) addBubble("error", errorMessage(err));
+    updateWelcome(); // 最初の1通を止めたら、あいさつの画面に戻す
     state.messages.pop();
     saveState();
-    els.input.value = query;
+    const typed = els.input.value.trim();
+    els.input.value = typed ? `${query}\n${typed}` : query;
     resizeInput();
   } finally {
     controller = null;
+    taskId = "";
     setBusy(false);
     scrollToBottom();
     if (matchMedia("(hover: hover)").matches) els.input.focus();
@@ -297,19 +328,22 @@ function resizeInput() {
 
 els.input.addEventListener("input", resizeInput);
 
+// Enter は改行。⌘ + Enter（Windows は Ctrl + Enter）で送信
 els.input.addEventListener("keydown", (e) => {
-  // 日本語の変換を確定する Enter では送らない
-  if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || e.isComposing || e.keyCode === 229) return;
   e.preventDefault();
-  send(els.input.value);
+  if (!busy) send(els.input.value);
 });
 
+// 送信ボタン（返事を作っている間は停止ボタン）
 els.form.addEventListener("submit", (e) => {
   e.preventDefault();
-  send(els.input.value);
+  if (busy) stopAnswer();
+  else send(els.input.value);
 });
 
 els.newChat.addEventListener("click", () => {
+  abortReason = "reset";
   controller?.abort();
   state.conversationId = "";
   state.messages = [];
