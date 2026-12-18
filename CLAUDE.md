@@ -12,8 +12,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 作る順番：
 1. 画面・中継の関数・モックでの確認（完了 2026-12-18）
-2. Dify でアプリを作り、本物の API キーで確認（作業中：ユーザーが Dify を設定）
-3. Vercel で公開
+2. Dify でアプリを作り、本物の API キーで確認（完了 2026-12-18：チャットボット型。返事・会話の継続・しおりの表とチェックリストを確認）
+3. Vercel で公開（次）
 
 公開先：未定（Vercel の予定）
 GitHub：未定
@@ -26,6 +26,7 @@ GitHub：未定
 ## 動作確認のルール
 
 - Dify の無料プラン（Sandbox）はクレジットが少ない（2026-12 時点で残り 130）。確認はまずモックで行い、本物の Dify への送信は最小限にする。
+- 本物の Dify で確かめるとき、しおりの返事は約50秒かかる。Claude in Chrome の javascript_tool は45秒で切れるので、送信と結果の確認を別々の呼び出しに分ける。
 - 確認で使ったブラウザの localStorage（キー `ai-travel-planner:v1`）は終わったら消す。
 
 ## Architecture
