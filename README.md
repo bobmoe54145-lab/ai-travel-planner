@@ -12,6 +12,7 @@ AI の部分は [Dify](https://dify.ai) で作り、この Web アプリから A
 - 会話は続けられる（ページを開き直しても続きから）。「新しい会話」でリセット
 - Enter は改行、⌘ + Enter（Windows は Ctrl + Enter）か送信ボタンで送信
 - 返事の途中で「停止」を押すと止まり、送った文が入力欄に戻る
+- ホテル・観光地・お店の名前は 📍 付きのリンクになり、押すと Google マップが開く
 
 ## しくみ
 
@@ -23,6 +24,7 @@ AI の部分は [Dify](https://dify.ai) で作り、この Web アプリから A
 - `api/chat.js`：Dify にストリーミング（`response_mode: "streaming"`）で送り、返事をそのまま画面に流す
 - `api/stop.js`：停止ボタンから Dify の停止 API（`/v1/chat-messages/{task_id}/stop`）を呼ぶ
 - `api/parameters.js`：Dify の「会話の開始」に入れたあいさつと質問の例を返す
+- `public/maplinks.js`：AI が `[[施設名]]` と囲んだ名前を Google マップの検索リンクに変える（URL は AI に書かせないのでリンク切れしない）
 - 会話の ID（`conversation_id`）と履歴はブラウザの localStorage に保存
 - Dify に入れるプロンプトは `docs/dify-prompt.md`
 

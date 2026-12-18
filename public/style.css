@@ -135,6 +135,10 @@ body {
 .md code { background: #eef2f6; padding: 0 4px; border-radius: 4px; font-size: .9em; }
 .md blockquote { margin: .6em 0; padding: 2px 12px; border-left: 3px solid var(--line); color: var(--muted); }
 .md a { color: var(--accent); }
+/* Google マップへのリンク（施設名） */
+.md a.map-link { text-decoration: none; border-bottom: 1px solid currentColor; font-weight: 600; }
+.md a.map-link::before { content: "📍"; font-size: .85em; margin-right: 1px; }
+.md a.map-link:hover { background: #e3f1f8; }
 .md hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
 
 /* 入力欄 */

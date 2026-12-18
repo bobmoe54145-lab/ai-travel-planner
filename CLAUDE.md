@@ -36,6 +36,7 @@ GitHub：https://github.com/bobmoe54145-lab/ai-travel-planner（公開）
 - Markdown 表示は jsDelivr の `marked@18.4.2` と `dompurify@3.5.1`（版を固定）。返事は DOMPurify を通してから innerHTML に入れる。
 - Dify のストリームは SSE。`message` / `agent_message` の `answer` をつなげ、`message_replace` で置き換え、`error` でエラー。`conversation_id` は各イベントに入っている。
 - 停止：ストリームの `task_id` を覚えておき、停止ボタンで `fetch` を abort ＋ `/api/stop`。止めた文は吹き出しを消して入力欄に戻す（Dify の会話記録には残る）。`abortReason` で「停止」と「新しい会話」を区別している。
+- 施設リンク：Dify のプロンプト（`docs/dify-prompt.md`）で施設名を `[[名前]]` で囲ませ、`public/maplinks.js` が Google マップ検索の URL（`/maps/search/?api=1&query=`）を作る。プロンプトとこのファイルは対で直す。プロンプトを変える前にアプリを公開する（逆だと古いアプリに `[[ ]]` がそのまま出る）。
 - 入力欄：Enter は改行、⌘/Ctrl + Enter で送信（あいさつで項目を改行して書いてもらうため）。
 - Dify で会話が消えていると 404 → `conversation_not_found` を返し、画面側は conversation_id を空にして1回だけ送り直す。
 - `dev-server.js` は手元専用（`.vercelignore` で除外）。api/ にルートを足したら `dev-server.js` の `routes` にも足す。

@@ -1,6 +1,7 @@
 // AI旅行プランナー：チャット画面の動き
 import { marked } from "https://cdn.jsdelivr.net/npm/marked@18.4.2/lib/marked.esm.js";
 import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.es.mjs";
+import { linkPlaces } from "./maplinks.js";
 
 const STORAGE_KEY = "ai-travel-planner:v1";
 
@@ -52,8 +53,8 @@ function saveState() {
 
 marked.setOptions({ gfm: true, breaks: true });
 
-function renderMarkdown(target, text) {
-  target.innerHTML = DOMPurify.sanitize(marked.parse(text));
+function renderMarkdown(target, text, { streaming = false } = {}) {
+  target.innerHTML = DOMPurify.sanitize(marked.parse(linkPlaces(text, { streaming })));
   // 表はスマホで横にスクロールできるように包む
   for (const table of target.querySelectorAll("table")) {
     const wrap = document.createElement("div");
@@ -64,6 +65,10 @@ function renderMarkdown(target, text) {
   for (const a of target.querySelectorAll("a")) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
+    if (a.href.startsWith("https://www.google.com/maps/search/")) {
+      a.classList.add("map-link");
+      a.title = "Google マップで見る";
+    }
   }
 }
 
@@ -265,7 +270,7 @@ async function send(text) {
     frame = requestAnimationFrame(() => {
       frame = 0;
       const stick = isNearBottom();
-      renderMarkdown(bubble, latest);
+      renderMarkdown(bubble, latest, { streaming: true });
       if (stick) scrollToBottom();
     });
   };
