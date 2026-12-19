@@ -88,6 +88,16 @@ body {
 
 .msg { display: flex; }
 .msg.user { justify-content: flex-end; }
+.msg.bot { flex-direction: column; align-items: flex-end; gap: 6px; }
+
+/* しおりの下の印刷ボタン */
+.print-btn {
+  font: inherit; font-size: .85rem; color: var(--accent-dark);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 4px 14px; cursor: pointer;
+}
+.print-btn::before { content: "🖨 "; }
+.print-btn:hover { border-color: var(--accent); }
 
 .bubble {
   max-width: 85%;
@@ -180,4 +190,29 @@ body {
   .chat { padding-top: 14px; }
   .bubble { max-width: 90%; }
   .msg.bot .bubble { padding: 10px 12px; }
+}
+
+/* ---------- 印刷・PDF ---------- */
+@page { margin: 14mm 12mm; }
+
+@media print {
+  body { background: #fff; font-size: 11pt; line-height: 1.6; min-height: 0; display: block; }
+  .topbar, .footer, .welcome, .print-btn { display: none !important; }
+  .chat { max-width: none; padding: 0; }
+  .messages { gap: 10px; }
+  .bubble { max-width: 100% !important; }
+  .msg.bot .bubble { border: 0; padding: 0; }
+  .msg.user .bubble { background: #eef4f8; color: var(--text); }
+  .msg.error { display: none; }
+
+  /* 「印刷・PDFで保存」を押したときは、そのしおりだけを印刷する */
+  body.print-one .msg:not(.print-target) { display: none; }
+
+  /* 表や見出しがページの境目で切れにくくする */
+  .md h1, .md h2, .md h3 { break-after: avoid; }
+  .md tr, .md li { break-inside: avoid; }
+  .md .table-wrap { overflow: visible; }
+  .md th { background: #eef4f8 !important; }
+  .md a, .md a.map-link { color: var(--text); border-bottom: 0; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

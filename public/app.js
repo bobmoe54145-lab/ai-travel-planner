@@ -91,8 +91,42 @@ function addBubble(role, content = "") {
   else if (content) renderMarkdown(bubble, content);
   msg.appendChild(bubble);
   els.messages.appendChild(msg);
+  if (role === "bot" && content) addPrintButton(bubble);
   updateWelcome();
   return bubble;
+}
+
+// ---------- しおりの印刷・PDF 保存 ----------
+
+// 見出しか表がある返事を「しおり」とみなして、下に印刷ボタンを付ける
+function addPrintButton(bubble) {
+  if (!bubble.querySelector("h1, h2, table")) return;
+  const msg = bubble.parentElement;
+  if (msg.querySelector(".print-btn")) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "print-btn";
+  btn.textContent = "印刷・PDFで保存";
+  btn.addEventListener("click", () => printBubble(bubble));
+  msg.appendChild(btn);
+}
+
+// 押したしおりだけを印刷する。PDF のファイル名はしおりの見出しにする
+function printBubble(bubble) {
+  const msg = bubble.parentElement;
+  const heading = bubble.querySelector("h1")?.textContent.trim();
+  const originalTitle = document.title;
+  if (heading) document.title = heading;
+  document.body.classList.add("print-one");
+  msg.classList.add("print-target");
+  const restore = () => {
+    document.title = originalTitle;
+    document.body.classList.remove("print-one");
+    msg.classList.remove("print-target");
+    window.removeEventListener("afterprint", restore);
+  };
+  window.addEventListener("afterprint", restore);
+  window.print();
 }
 
 function showTyping(bubble) {
@@ -289,6 +323,7 @@ async function send(text) {
     frame = 0;
     if (!answer.trim()) throw new ChatError("empty", "");
     renderMarkdown(bubble, answer);
+    addPrintButton(bubble);
     state.messages.push({ role: "bot", content: answer });
     saveState();
   } catch (err) {
